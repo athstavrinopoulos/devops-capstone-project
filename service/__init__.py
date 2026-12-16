@@ -1,3 +1,4 @@
+
 """
 Package: service
 Package for the application models and service routes
@@ -6,12 +7,27 @@ and SQL database
 """
 import sys
 from flask import Flask
+from flask_talisman import Talisman
 from service import config
 from service.common import log_handlers
+from flask_cors import CORS
 
 # Create Flask application
 app = Flask(__name__)
 app.config.from_object(config)
+
+# Initialize Flask-Talisman for security headers
+talisman = Talisman(
+    app,
+    force_https=True,
+    content_security_policy={
+        "default-src": "'self'",
+        "object-src": "'none'",
+    },
+    referrer_policy="strict-origin-when-cross-origin",
+)
+
+CORS(app)
 
 # Import the routes After the Flask app is created
 # pylint: disable=wrong-import-position, cyclic-import, wrong-import-order
